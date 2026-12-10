@@ -1,0 +1,42 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Heebo:wght@400;500;700;800&family=Karantina:wght@700&display=swap">
+<style>
+:root{--bg:#111214;--panel:#191B1E;--line:#2B2E33;--fg:#ECE7DE;--muted:#8B8E93;--dim:#5C6066;--brass:#C9A44C;--steel:#7F97AA;--olive:#949E6E}
+*{box-sizing:border-box}
+html{margin:0;background:var(--bg);width:1170px;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Heebo,sans-serif;width:390px;zoom:3}
+.p{padding:22px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.mark{font-family:"Barlow Condensed";font-weight:700;letter-spacing:.32em;font-size:9px;color:var(--brass);direction:ltr;text-align:right}
+h1{font-family:Karantina,Heebo;font-weight:700;font-size:44px;line-height:.9;margin:2px 0 0}
+.key{display:flex;gap:12px;font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--muted);margin-bottom:2px}
+.key span{display:flex;align-items:center;gap:5px}.key span::before{content:"";width:7px;height:7px;background:var(--c)}
+.day{border-top:1px solid var(--line);padding-top:8px;display:grid;grid-template-columns:30px 1fr;gap:0 10px}
+.dl{font-family:Heebo;font-weight:800;font-size:30px;line-height:.9;color:var(--fg)}
+.dh{display:flex;justify-content:space-between;align-items:baseline}
+.dh b{font-family:Karantina,Heebo;font-size:24px;line-height:1;font-weight:700}
+.dh span{font-family:"Barlow Condensed";font-size:11px;color:var(--muted);letter-spacing:.08em}
+.blk{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:3px;padding-right:7px;border-right:2px solid var(--c)}
+.r{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;line-height:1.55;min-width:0}
+.r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r b{font-family:"Barlow Condensed";font-weight:700;font-size:12px;direction:ltr;white-space:nowrap}
+.c-hand{--c:var(--steel)}.c-str{--c:var(--fg)}.c-flex{--c:var(--olive)}.c-mob{--c:var(--steel)}.c-walk{--c:var(--dim)}.c-warm{--c:var(--dim)}
+.warm{font-size:9.5px;color:var(--dim);margin-top:3px}
+.foot{border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted)}
+.foot b{color:var(--fg)}
+</style></head><body><div class="p" id="p"></div>
+<script>
+/*DATA*/
+const P=document.getElementById('p');
+let h=`<div class="mark">IRON / AMIT</div><h1>השבוע</h1><div class="key"><span class="c-str">כוח</span><span class="c-hand">עמידת ידיים</span><span class="c-flex">שפגט</span></div>`;
+PLAN.forEach((d,i)=>{
+  const mins=d.b.reduce((s,x)=>s+x[1],0);
+  const warm=d.b.find(x=>x[0]==='warm');
+  h+=`<div class="day"><div class="dl">${L[i]}</div><div><div class="dh"><b>${DAYS[i]} · ${d.t}</b><span>${mins} MIN</span></div>`;
+  d.b.filter(x=>x[0]!=='warm').forEach(x=>{h+=`<div class="blk c-${x[0]}">${x[2].map(r=>`<div class="r"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>`});
+  if(warm)h+=`<div class="warm">לפני: חימום ${warm[1]} דק׳</div>`;
+  h+=`</div></div>`;
+});
+h+=`<div class="foot"><span><b>1-2</b> חזרות בטנק</span><span>הכל הצליח? <b>+2.5</b> ק"ג</span><span>קריאטין <b>5</b> גרם כל יום</span></div>`;
+P.innerHTML=h;
+document.fonts.ready.then(()=>{document.body.setAttribute('data-h',Math.ceil(document.body.getBoundingClientRect().height))});
+</script></body></html>

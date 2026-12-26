@@ -168,6 +168,53 @@ button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translate(-50%,20px);opacity:0;z-index:30;
   background:var(--brass);color:#16130B;font-weight:800;padding:10px 16px;border-radius:6px;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* HYPE: streak card, shouts, finish screen */
+.hero{display:flex;flex-direction:column;gap:10px;width:100%;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;--fire:#E8703A}
+.h-top{display:flex;align-items:center;gap:12px}
+.flame{flex:none;width:38px;height:48px;transform-origin:50% 100%}
+.flame .fo{fill:var(--dim)} .flame .fi{fill:var(--line)}
+.lit .flame .fo,.f-streak .fo{fill:#E8703A} .lit .flame .fi,.f-streak .fi{fill:#F3CF73}
+.lit .flame,.f-streak .flame{animation:flame 1.6s ease-in-out infinite}
+@keyframes flame{0%,100%{transform:scale(1)}30%{transform:scale(.95,1.07) skewX(2deg)}65%{transform:scale(1.04,.96) skewX(-2deg)}}
+.h-top>b{font-size:52px;font-weight:700;line-height:1}
+.h-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.h-txt i{font-style:normal;font-size:13px;color:var(--muted)}
+.h-txt em{font-style:normal;font-weight:700;font-size:16px;line-height:1.3}
+.h-lv{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700}
+.h-lv .num{color:var(--muted);font-size:15px;direction:ltr;unicode-bidi:isolate}
+.bar{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brass);border-radius:4px}
+.row.popped .tick::before{animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(.5)}55%{transform:scale(1.45)}100%{transform:scale(1)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+.shout{position:fixed;inset:0;z-index:44;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;visibility:hidden;
+  background:rgba(17,18,20,.84)}
+.shout.on{visibility:visible;animation:shoutbg 1.2s both}
+.shout b{font-family:var(--disp);font-size:clamp(64px,23vw,112px);line-height:.88;color:var(--brass);transform:rotate(-4deg)}
+.shout.long b{font-size:clamp(48px,16vw,80px);max-width:9em}
+.shout span{font-size:19px;font-weight:800;color:var(--fg)}
+.shout.on:has(span){animation-duration:2.2s}
+.shout.on b{animation:slam .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes shoutbg{0%{opacity:0}8%,78%{opacity:1}100%{opacity:0}}
+@keyframes slam{from{transform:rotate(-12deg) scale(.3)}to{transform:rotate(-4deg) scale(1)}}
+.plus{position:fixed;z-index:46;pointer-events:none;font-weight:700;font-size:26px;color:var(--brass);direction:ltr;transform:translate(-50%,-50%);animation:plus .9s ease-out both}
+@keyframes plus{from{opacity:1}to{opacity:0;transform:translate(-50%,-90px)}}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{border:1px solid var(--line);border-radius:6px;padding:12px 6px;text-align:center;color:var(--dim);display:flex;flex-direction:column;gap:2px}
+.bdg b{font-size:36px;line-height:1} .bdg span{font-size:13px}
+.bdg.got{border-color:var(--brass);color:var(--fg)} .bdg.got b{color:var(--brass)}
+.finale{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
+.finale[hidden]{display:none}
+.fin-in{min-height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.champ{height:min(38dvh,340px);aspect-ratio:8/9;align-self:center;background:url(art/Standing_Military_Press.jpg) 100% 50%/auto 100%;
+  -webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent);animation:lift .6s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes lift{from{transform:translateY(40px) scale(.8)}}
+.fin-in h2{font-family:var(--disp);font-size:clamp(56px,18vw,84px);line-height:.88;margin:0;color:var(--brass)}
+.fin-in p{margin:0;font-size:18px;font-weight:500}
+.f-streak{display:flex;align-items:center;justify-content:center;gap:12px}
+.f-streak b{font-size:60px;line-height:1;font-weight:700} .f-streak>span{font-size:18px;font-weight:700}
+.f-new{border:1px solid var(--brass);border-radius:6px;padding:10px;font-weight:800;color:var(--brass)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -195,6 +242,7 @@ button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
     </div>
     <div class="mark">AMZIN</div>
   </div>
+  <button class="hero" id="hero" aria-label="הרצף והתגים שלך"></button>
   <div class="stats">
     <div><b class="num" id="sCre">0</b><span>קריאטין ברצף</span></div>
     <div><b class="num" id="sWeek">0/7</b><span>אימונים השבוע</span></div>
@@ -222,7 +270,11 @@ button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 <div class="toast" id="toast" role="status"></div>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName"><div class="sheet-in" id="sheetIn"></div></div>
+<div class="finale" id="finale" hidden role="dialog" aria-modal="true" aria-labelledby="finT"><div class="fin-in" id="finaleIn"></div></div>
+<div class="shout" id="shout" role="status"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 <script src="info.js"></script>
+<script src="hype.js"></script>
 <script>
 const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const L=['א','ב','ג','ד','ה','ו','ש'];
@@ -260,7 +312,7 @@ function show(id){['creatine','today','library'].forEach(s=>$(s).hidden=s!==id);
 function afterLock(){ if(TODAY in st.cre && st.cre[TODAY]) return renderToday(); askCre(); }
 function askCre(){$('cstreak').textContent=streak();$('cq').textContent='לקחת קריאטין היום?';$('cp').textContent='5 גרם, עם מים. כל יום, גם במנוחה.';
   $('cyes').textContent='לקחתי';$('cno').textContent='עוד לא';$('cno').dataset.m='';show('creatine')}
-$('cyes').onclick=()=>{st.cre[TODAY]=true;save();renderToday()};
+$('cyes').onclick=()=>{st.cre[TODAY]=true;save();renderToday();burst(innerWidth/2,innerHeight*.45,50,10);buzz(25);shout(line('cre'))};
 $('cno').onclick=()=>{
   if($('cno').dataset.m==='later'){renderToday();return}
   $('cq').textContent='לך תיקח עכשיו.';$('cp').textContent='5 גרם. לוקח 10 שניות. אחר כך האימון.';
@@ -306,11 +358,11 @@ function renderToday(){
   const done=!!st.done[dkey];
   $('finish').textContent=done?'האימון סומן כבוצע':'סיימתי את האימון';
   $('finish').className='btn finish '+(done?'line':'brass');
-  show('today');
+  renderHero();show('today');
 }
 function tick(row,on){const k=dateOf(cur);const a=st.ticks[k]||[];const id=row.dataset.id;
   const has=a.includes(id);if(on===undefined)on=!has;
-  st.ticks[k]=on?(has?a:[...a,id]):a.filter(x=>x!==id);save();row.classList.toggle('ticked',on)}
+  st.ticks[k]=on?(has?a:[...a,id]):a.filter(x=>x!==id);save();row.classList.toggle('ticked',on);renderHero();return on}
 function openLogger(row){
   const open=document.querySelector('.logger');if(open){const was=open.previousElementSibling===row;open.remove();if(was)return}
   const n=row.dataset.n,s=row.dataset.s,d=dateOf(cur),t=todayLog(n,d),g=suggest(n,s,d),rg=range(s);
@@ -330,9 +382,10 @@ function openLogger(row){
     const W=$('lw'),R=$('lr');const wv=parseFloat((W.value||'0').replace(',','.'))||0,rv=parseInt(R.value||'0')||0;
     if(a==='w+')W.value=fmt(wv+step);if(a==='w-')W.value=fmt(Math.max(0,wv-step));
     if(a==='r+')R.value=rv+1;if(a==='r-')R.value=Math.max(0,rv-1);
-    if(a==='save'){const arr=(st.log[n]||[]).filter(x=>x.d!==d);arr.push({d,w:wv,r:rv});arr.sort((x,y)=>x.d<y.d?-1:1);st.log[n]=arr;
+    if(a==='save'){const before=snap(),arr=(st.log[n]||[]).filter(x=>x.d!==d);arr.push({d,w:wv,r:rv});arr.sort((x,y)=>x.d<y.d?-1:1);st.log[n]=arr;
       tick(row,true);lg.remove();const m=row.querySelector('.nw');m.querySelector('.lg')?.remove();
       m.insertAdjacentHTML('beforeend',`<span class="lg num">היום: ${fmt(wv)} ק"ג × ${rv} ✓</span>`);
+      celebrateRow(row,before,'lift');
       if(rg&&rv>=rg[1])toast(`${rv} חזרות. פעם הבאה ${fmt(wv+step)} ק"ג.`);}
   });
 }
@@ -351,9 +404,10 @@ function pressable(root,onTap){
   root.addEventListener('click',e=>{if(e.target.closest('.logger'))return;const r=e.target.closest('.row,.lib-item');if(!r)return;
     if(fired){fired=false;return}onTap(r)});
 }
-pressable($('plan'),r=>{if(r.classList.contains('str'))openLogger(r);else tick(r)});
+pressable($('plan'),r=>{if(r.classList.contains('str'))openLogger(r);else{const before=snap();if(tick(r))celebrateRow(r,before,'tick')}});
+$('hero').onclick=badgeSheet;
 $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;renderToday()});
-$('finish').onclick=()=>{const k=dateOf(cur);if(st.done[k])delete st.done[k];else st.done[k]=true;save();renderToday()};
+$('finish').onclick=()=>{const k=dateOf(cur),before=snap(),on=!st.done[k];if(on)st.done[k]=true;else delete st.done[k];save();renderToday();if(on)finale(k,before)};
 
 /* library */
 const LIBSEC=[['str','כוח'],['hand','עמידת ידיים'],['mob','בטן ותנועה'],['flex','שפגט ומתיחות'],['warm','חימום']];
@@ -382,12 +436,17 @@ function howto(n,sets){
    ${i[1]&&typeof ART!=='undefined'&&ART.includes(i[1])?`<div class="art"><img src="art/${i[1]}.jpg" alt="${n}: איך עושים, התחלה וסוף"></div>`:i[1]?`<div class="flip"><img src="img/${i[1]}/0.jpg" alt="${n}: תחילת התנועה" onerror="this.closest('.flip').remove()"><img class="b" src="img/${i[1]}/1.jpg" alt="${n}: סוף התנועה"><span class="tag">START / END</span></div>`:''}
    <ol class="cues">${i[2].map(c=>`<li>${c}</li>`).join('')}</ol>
    ${yt?`<a class="yt" href="${yt}" target="_blank" rel="noopener">סרטון ביוטיוב</a>`:''}`;
+  openSheet();
+}
+function openSheet(){
   lastFocus=document.activeElement;$('scrim').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0;
   $('shClose').onclick=closeHowto;setTimeout(()=>$('shClose').focus(),50);
 }
 function closeHowto(){$('scrim').classList.remove('on');$('sheet').classList.remove('on');if(lastFocus)lastFocus.focus()}
 $('scrim').onclick=closeHowto;
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHowto()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeHowto();closeFinale()}});
+/* the phone keeps the app open overnight: a new day must start as a new day, or the streak lands on yesterday */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(new Date())!==TODAY)location.reload()});
 let y0=null;$('sheet').addEventListener('touchstart',e=>{y0=$('sheet').scrollTop===0?e.touches[0].clientY:null},{passive:true});
 $('sheet').addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>80)closeHowto();y0=null});
 afterLock();

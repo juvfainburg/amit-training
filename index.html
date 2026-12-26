@@ -165,7 +165,7 @@ button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .lib-item .nw{flex:1}
 .lib-item .n{font-size:17px;font-weight:500}
 .chev{width:8px;height:8px;border-left:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);transform:rotate(45deg);flex:none}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translate(-50%,20px);opacity:0;z-index:30;
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translate(-50%,20px);opacity:0;z-index:47;
   background:var(--brass);color:#16130B;font-weight:800;padding:10px 16px;border-radius:6px;transition:.2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* HYPE: streak card, shouts, finish screen */
@@ -206,16 +206,23 @@ button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .bdg.got{border-color:var(--brass);color:var(--fg)} .bdg.got b{color:var(--brass)}
 .finale{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto}
 .finale[hidden]{display:none}
-.fin-in{min-height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 20px)}
-.champ{height:min(38dvh,340px);aspect-ratio:8/9;align-self:center;background:url(art/Standing_Military_Press.jpg) 100% 50%/auto 100%;
-  -webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent);animation:lift .6s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes lift{from{transform:translateY(40px) scale(.8)}}
-.fin-in h2{font-family:var(--disp);font-size:clamp(56px,18vw,84px);line-height:.88;margin:0;color:var(--brass)}
+.fin-in{min-height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;text-align:center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.champ{--h:50dvh;flex:none;height:var(--h);margin-top:env(safe-area-inset-top,0px);background:50% 6%/auto 122% no-repeat;
+  -webkit-mask:linear-gradient(#000 78%,transparent),linear-gradient(90deg,transparent calc(50% - .46*var(--h)),#000 calc(50% - .4*var(--h)),#000 calc(50% + .4*var(--h)),transparent calc(50% + .46*var(--h)));-webkit-mask-composite:source-in;
+  mask:linear-gradient(#000 78%,transparent),linear-gradient(90deg,transparent calc(50% - .46*var(--h)),#000 calc(50% - .4*var(--h)),#000 calc(50% + .4*var(--h)),transparent calc(50% + .46*var(--h)));mask-composite:intersect;
+  animation:lift .55s cubic-bezier(.2,1.5,.4,1) both}
+.champ.jump{background-position:50% 22%}
+@media (max-height:700px){.champ{--h:43dvh}}
+@keyframes lift{from{transform:translateY(50px) scale(.75);opacity:0}}
+.f-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 18px;margin-top:-22px;position:relative}
+.fin-in h2{font-family:var(--disp);font-size:clamp(50px,17vw,80px);line-height:.88;margin:0;color:var(--brass);animation:slam2 .4s .12s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam2{from{transform:scale(.3);opacity:0}}
 .fin-in p{margin:0;font-size:18px;font-weight:500}
+.f-tap{color:var(--muted);font-size:14px;margin-top:6px}
+.f-bdgs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px} .f-bdgs .bdg{min-width:104px;background:var(--panel)}
+.finale.auto{cursor:pointer}
 .f-streak{display:flex;align-items:center;justify-content:center;gap:12px}
 .f-streak b{font-size:60px;line-height:1;font-weight:700} .f-streak>span{font-size:18px;font-weight:700}
-.f-new{border:1px solid var(--brass);border-radius:6px;padding:10px;font-weight:800;color:var(--brass)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>

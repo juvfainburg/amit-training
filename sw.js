@@ -1,8 +1,8 @@
-const V='amzin-v17';
+const V='amzin-v18';
 const SHELL=['./','index.html','info.js','hype.js','manifest.webmanifest','poster.png','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 // info.js lists every exercise picture (ART), so the offline picture list never goes out of date
 importScripts('info.js');
-const PICS=ART.map(f=>'art/'+f+'.jpg');
+const PICS=[...ART.map(f=>'art/'+f+'.jpg'),...['flex','jump','kiss','wink','record','streak','level','badge'].map(f=>'celebrate/'+f+'.jpg')];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL).then(()=>
   // every exercise picture, one by one: a single failed picture never blocks the update
   Promise.all(PICS.map(p=>c.add(p).catch(()=>{})))

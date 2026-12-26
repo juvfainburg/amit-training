@@ -4,12 +4,12 @@
 
 /* ---- the words. Add a line here and it is in the app ---- */
 const HYPE={
-  tick:['חיההההה!!!!','יאללה!','בום!','תותח!','אש!','ככה!','עוד אחד!','מכונה!!!','מפלץ','חתן!!','אין עליך!','תמשיך ככה!','קטלני!','איזה מלך!'],
-  lift:['חיההההה!!!!','fuck ya i love ya','מכונה!!!','מפלץ','חתן!!','מטורף כמה שאתה מטורף','מפלצת!','הברזל מפחד ממך','איזה כוח!','הורס!','המשקל הזה? בקטנה','גבר על!','תן בראש!'],
+  tick:['חיההההה!!!!','keep going!','killing it!','יאללה!','בום!','תותח!','אש!','ככה!','עוד אחד!','מכונה!!!','מפלץ','חתן!!','אין עליך!','תמשיך ככה!','קטלני!','איזה מלך!'],
+  lift:['חיההההה!!!!','killing it!','fuck ya i love ya','מכונה!!!','מפלץ','חתן!!','מטורף כמה שאתה מטורף','מפלצת!','הברזל מפחד ממך','איזה כוח!','הורס!','המשקל הזה? בקטנה','גבר על!','תן בראש!'],
   pr:['שיא חדש!!!','fuck ya i love ya','שברת שיא, חיה!!!','מי זה החזק הזה?!','שיא! אין לך גבול!'],
   sec:['החלק הזה גמור!','מחקת את זה!','סגרת פינה!','וואו, איזה קצב!'],
   cre:['אלוף! הקריאטין בפנים','השרירים אומרים תודה','יום אחרי יום. ככה בונים'],
-  fin:['חיההההה!!!!','fuck ya i love ya','מטורף כמה שאתה מטורף','חתן!!','וואו, איזה חתיך אתה!','הרגת את זה!','אתה מפלצת!','איזה גוף, איזה ראש!','מלך העולם!'],
+  fin:['חיההההה!!!!','wow you are so handsome','killing it!','fuck ya i love ya','מטורף כמה שאתה מטורף','חתן!!','וואו, איזה חתיך אתה!','הרגת את זה!','אתה מפלצת!','איזה גוף, איזה ראש!','מלך העולם!'],
   finSub:['תסתכל במראה. מגיע לך.','עוד אימון שאף אחד לא ייקח לך.','אתה של לפני חודש היה מת להיות אתה.','תמשיך ככה, אתה קורע את זה.','היום ניצחת. מחר שוב.','הגוף הזה לא נבנה במקרה.'],
   day:['וואו, איזה חתיך אתה. עכשיו לאימון.','אתה חזק יותר ממה שהיית אתמול.','לא צריך מצב רוח. צריך להתחיל.','מישהו פה הולך להרוג את זה היום.','כל חזרה סופרת. כל יום סופר.','אתה לא מתאמן. אתה בונה חיה.','העמידת ידיים הזאת כבר כמעט שלך.','הגוף שלך מקשיב לך. תגיד לו משהו טוב.','תמשיך ככה, אתה הורס.','יש לך את זה. תמיד היה לך.','היום אתה עושה את זה בשביל עצמך.','נשימה, חיוך, ברזל.','גם אימון בינוני מנצח אימון שלא היה.','תזכור מאיפה התחלת. תראה איפה אתה.']
 };
@@ -48,8 +48,15 @@ const earned=()=>{const s=stats();return BADGES.filter(b=>b[3](s)).map(b=>b[0])}
 /* ---- the show ---- */
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const buzz=p=>{if(navigator.vibrate)navigator.vibrate(p)};
-const bags={};
-function line(k){let b=bags[k];if(!b||!b.length)b=bags[k]=[...HYPE[k]].sort(()=>Math.random()-.5);return b.pop()}
+/* the lines work like a shuffled deck: every line comes up once before any repeats.
+   The deck is remembered on the phone (its own key, never the workout data), so reopening the app does not start it over */
+const DECK='amzin-lines-v1';let deck={bags:{},last:'',alt:0};
+try{deck=Object.assign(deck,JSON.parse(localStorage.getItem(DECK))||{})}catch(e){}
+const saveDeck=()=>{try{localStorage.setItem(DECK,JSON.stringify(deck))}catch(e){}};
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function line(k){let b=(deck.bags[k]||[]).filter(t=>HYPE[k].includes(t));if(!b.length)b=shuffle(HYPE[k]);
+  /* never the same words twice in a row, also between two kinds of moments */
+  let i=b.findIndex(t=>t!==deck.last);if(i<0)i=0;const t=b.splice(i,1)[0];deck.bags[k]=b;deck.last=t;saveDeck();return t}
 let shT=null;
 function shout(t,sub){const el=$('shout');el.innerHTML=`<b></b>${sub?'<span></span>':''}`;el.firstChild.textContent=t;if(sub)el.lastChild.textContent=sub;
   el.classList.toggle('long',t.length>13);el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(shT);shT=setTimeout(()=>el.classList.remove('on'),sub?2200:1200)}
@@ -67,9 +74,9 @@ function step(){const g=$('fx').getContext('2d');g.clearRect(0,0,innerWidth,inne
 function plus(x,y,n){if(n<=0)return;const e=document.createElement('div');e.className='plus num';e.textContent='+'+n;e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),900)}
 
 /* snapshot before an action, celebrate what changed after it */
-const snap=()=>({xp:totalXp(),lv:levelOf(totalXp()),bad:earned()});
-function gains(b){const a=snap();return {xp:a.xp-b.xp,lv:a.lv>b.lv?a.lv:0,bad:a.bad.filter(x=>!b.bad.includes(x))}}
-const badgeName=id=>{const b=BADGES.find(x=>x[0]===id);return b[2].includes('ראשון')?b[2]:b[1]+' '+b[2]};
+const snap=()=>({xp:totalXp(),lv:levelOf(totalXp()),bad:earned(),n:trainStreak()});
+function gains(b){const a=snap();return {xp:a.xp-b.xp,lv:a.lv>b.lv?a.lv:0,bad:a.bad.filter(x=>!b.bad.includes(x)),run:RUNS.filter(m=>b.n<m&&a.n>=m).pop()||0}}
+const RUNS=[3,7,14,30,60,100];
 let tickN=0;
 /* kind: 'tick' or 'lift' */
 function celebrateRow(row,before,kind){
@@ -77,9 +84,10 @@ function celebrateRow(row,before,kind){
   row.classList.remove('popped');void row.offsetWidth;row.classList.add('popped');plus(x,y,g.xp);renderHero();
   const pr=kind==='lift'&&isPR(row.dataset.n,k);
   const rows=[...row.closest('.sec').querySelectorAll('.row')],sec=rows.every(q=>q.classList.contains('ticked'));
-  if(pr){const e=todayLog(row.dataset.n,k);burst(innerWidth/2,innerHeight*.45,90,13);buzz([40,40,90]);shout(line('pr'),`${row.dataset.n} · ${fmt(e.w)} ק"ג × ${e.r}${g.lv?` · עלית לרמה ${g.lv}`:g.bad.length?` · תג חדש: ${badgeName(g.bad[0])}`:''}`)}
-  else if(g.lv){burst(innerWidth/2,innerHeight*.45,90,13);buzz([40,40,90]);shout('עלית רמה!!!',`רמה ${g.lv} · ${lvName(g.lv)}`)}
-  else if(g.bad.length){burst(innerWidth/2,innerHeight*.45,70,12);buzz([40,40]);shout('תג חדש!',badgeName(g.bad[0]))}
+  const q=[];
+  if(pr){const e=todayLog(row.dataset.n,k);q.push({pic:'record',t:line('pr'),s:row.dataset.n,big:fmt(e.w),u:`ק"ג × ${e.r}`})}
+  q.push(...extras(g));
+  if(q.length)showMoments(q.map(m=>({...m,auto:true})));
   else if(sec){burst(x,y,40,9);buzz([25,30,25]);shout(line('sec'))}
   else if(kind==='lift'){burst(x,y,26,8);buzz(25);shout(line('lift'))}
   else{burst(x,y,14,6);buzz(12);if(tickN++%3===0)shout(line('tick'))}
@@ -106,19 +114,38 @@ function badgeSheet(){const have=earned(),s=stats();
 
 /* finish screen */
 function countUp(el,to){if(CALM||!to){el.textContent=to;return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/800);el.textContent=Math.round(to*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-let finFocus=null;
+/* full screens with Amit. A list of them plays one after the other.
+   auto = in the middle of a workout: closes by itself, or with a tap anywhere. Otherwise it waits for the button */
+const PICS=['flex','jump','kiss','wink','record','streak','level','badge'];
+const FIN_PIC={'wow you are so handsome':'kiss','וואו, איזה חתיך אתה!':'kiss','חתן!!':'kiss','fuck ya i love ya':'wink','מטורף כמה שאתה מטורף':'wink'};
+let mq=[],mT=null,mAt=0,mTok=0,finFocus=null;
+/* the screens a level up, a streak and new badges earn */
+function extras(g){const q=[];
+  if(g.run)q.push({pic:'streak',t:g.run===3?'הרצף בוער!':g.run===7?'שבוע שלם!!!':'רצף מטורף!!!',s:'אל תיתן לאש הזאת לכבות.',big:g.run,u:'ימי אימון ברצף',fire:true});
+  if(g.lv)q.push({pic:'level',t:'עלית רמה!!!',s:'תתרגלו, יש פה מלך.',big:g.lv,u:lvName(g.lv)});
+  const b=g.bad.filter(x=>!(g.run&&x[0]==='s'));
+  if(b.length)q.push({pic:'badge',t:b.length>1?'תגים חדשים!':'תג חדש!',s:'הרווחת את זה ביושר.',badges:b});
+  return q}
+function showMoments(q){mq=q.slice();if($('finale').hidden)finFocus=document.activeElement;$('shout').classList.remove('on');nextMoment()}
+function nextMoment(){clearTimeout(mT);const m=mq.shift();if(!m)return closeFinale();
+  const f=$('finale'),tok=++mTok;mAt=performance.now();
+  const last=!mq.length;
+  $('finaleIn').innerHTML=`<div class="champ ${m.pic}" style="background-image:url(celebrate/${m.pic}.jpg)"></div><div class="f-body"><h2 id="finT"></h2><p id="finS"></p>
+   ${m.big!==undefined?`<div class="f-streak">${m.fire?FLAME:''}<b class="num" id="finN"></b><span id="finU"></span></div>`:''}
+   ${m.badges?`<div class="f-bdgs">${m.badges.map(id=>{const b=BADGES.find(x=>x[0]===id);return `<div class="bdg got"><b class="num">${b[1]}</b><span>${b[2]}</span></div>`}).join('')}</div>`:''}
+   ${m.stats||''}${m.auto?'<div class="f-tap">הקשה להמשך</div>':`<button class="btn brass" id="finOk">${last?'יאללה, מקלחת':'יש עוד!'}</button>`}</div>`;
+  $('finT').textContent=m.t;$('finS').textContent=m.s;
+  if(m.big!==undefined){$('finU').textContent=m.u;if(Number.isInteger(m.big)&&m.big>1)countUp($('finN'),m.big);else $('finN').textContent=m.big}
+  if(m.xp!==undefined)countUp($('finX'),m.xp);
+  f.hidden=false;f.scrollTop=0;f.classList.toggle('auto',!!m.auto);document.body.style.overflow='hidden';
+  buzz([60,50,60,50,160]);burst(innerWidth/2,innerHeight*.3,m.auto?90:140,15);
+  [350,750].forEach((t,i)=>setTimeout(()=>{if(tok===mTok&&!f.hidden)burst(innerWidth*[.15,.85][i],innerHeight*.28,60,11)},t));
+  if(m.auto){mT=setTimeout(nextMoment,3600);f.onclick=()=>{if(performance.now()-mAt>500)nextMoment()}}
+  else{f.onclick=null;$('finOk').onclick=nextMoment;$('finOk').focus({preventScroll:true})}}
 function finale(k,before){
-  const g=gains(before),n=trainStreak(),prs=prsOn(k).length,extra=[];
-  if(g.lv)extra.push(`עלית לרמה ${g.lv}: ${lvName(g.lv)}`);
-  g.bad.forEach(b=>extra.push('תג חדש: '+badgeName(b)));
-  $('finaleIn').innerHTML=`<div class="champ" role="img" aria-label="אמית מרים מוט מעל הראש"></div><h2 id="finT"></h2><p id="finS"></p>
-   <div class="f-streak">${FLAME}<b class="num" id="finN">0</b><span>${n===1?'יום אחד ברצף':'ימי אימון ברצף'}</span></div>
-   <div class="stats"><div><b class="num ok" id="finX">0</b><span>XP באימון</span></div><div><b class="num">${(st.ticks[k]||[]).length}</b><span>תרגילים</span></div><div><b class="num${prs?' ok':''}">${prs}</b><span>שיאים</span></div></div>
-   ${extra.map(()=>'<div class="f-new"></div>').join('')}<button class="btn brass" id="finOk">יאללה, מקלחת</button>`;
-  $('finT').textContent=line('fin');$('finS').textContent=line('finSub');
-  document.querySelectorAll('.f-new').forEach((e,i)=>e.textContent=extra[i]);
-  $('shout').classList.remove('on');finFocus=document.activeElement;$('finale').hidden=false;$('finale').scrollTop=0;document.body.style.overflow='hidden';
-  countUp($('finN'),n);countUp($('finX'),dayXp(k));buzz([60,50,60,50,160]);
-  burst(innerWidth/2,innerHeight*.35,140,16);[350,750,1200].forEach((t,i)=>setTimeout(()=>{if(!$('finale').hidden)burst(innerWidth*[.2,.8,.5][i],innerHeight*.3,70,12)},t));
-  $('finOk').onclick=closeFinale;$('finOk').focus({preventScroll:true})}
-function closeFinale(){if($('finale').hidden)return;$('finale').hidden=true;document.body.style.overflow='';if(finFocus)finFocus.focus({preventScroll:true})}
+  const g=gains(before),n=trainStreak(),prs=prsOn(k).length,t=line('fin'),pic=FIN_PIC[t]||['flex','jump'][deck.alt++%2];saveDeck();
+  showMoments([{pic,t,s:line('finSub'),big:n,u:n===1?'יום אחד ברצף':'ימי אימון ברצף',fire:true,xp:dayXp(k),
+    stats:`<div class="stats"><div><b class="num ok" id="finX">0</b><span>XP באימון</span></div><div><b class="num">${(st.ticks[k]||[]).length}</b><span>תרגילים</span></div><div><b class="num${prs?' ok':''}">${prs}</b><span>שיאים</span></div></div>`},...extras(g)])}
+function closeFinale(){clearTimeout(mT);mq=[];mTok++;if($('finale').hidden)return;$('finale').hidden=true;$('finale').onclick=null;document.body.style.overflow='';if(finFocus)finFocus.focus({preventScroll:true})}
+/* pictures ready before the first celebration */
+addEventListener('load',()=>setTimeout(()=>PICS.forEach(p=>{new Image().src='celebrate/'+p+'.jpg'}),800));
